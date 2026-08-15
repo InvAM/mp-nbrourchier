@@ -58,6 +58,7 @@ function CheckoutContent() {
   const [tag2, setTag2] = useState("");
   const [offerInfo, setOfferInfo] = useState(null);
   const [offerSelected, setOfferSelected] = useState(false);
+  const [altImage, setAltImage] = useState(false);
 
   const baseAmount = useMemo(() => Number(productInfo?.price || 0), [productInfo]);
   const offerAmount = useMemo(
@@ -185,6 +186,7 @@ function CheckoutContent() {
         setTag2(data.tag2 || "");
         setOfferInfo(data.offer || null);
         setOfferSelected(Boolean(data.offer?.preselected));
+        setAltImage(Boolean(data.altImage));
         setLoading(false);
         webLog.info(SCOPE, "Session loaded successfully", {
           sessionId: data.sessionId || "",
@@ -506,7 +508,7 @@ function CheckoutContent() {
         {productInfo && (
           <div className="bg-gray-50 border border-[#960621] rounded-xl p-5 mb-5 text-center">
             <img
-              src="/assets/1200x900.jpg"
+              src={altImage ? "/assets/1200x900-alt.jpg" : "/assets/1200x900.jpg"}
               alt="Banner"
               className="w-full rounded-lg mb-4"
             />

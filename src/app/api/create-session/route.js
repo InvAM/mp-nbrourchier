@@ -239,6 +239,7 @@ export async function POST(request) {
 			   tag1: resolvedTag1 || "",
 			   tag2: resolvedTag2 || "",
 			   offer: offerData,
+			   altImage: Boolean(body?.altImage),
 			   created: Date.now(),
 		   };
 

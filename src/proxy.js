@@ -6,8 +6,8 @@ const ALLOWED_ORIGINS = [
   /^https:\/\/.*\.systeme\.io$/,
   "http://localhost:3000",
   "https://www.nbourchier.com",
-  "https://pago.nbourchier.com/",
-  "https://comprehensive-upon-leaving-managers.trycloudflare.com"
+  "https://pago.nbourchier.com",
+  "https://arc-singer-instances-divx.trycloudflare.com"
 ];
 
 function isAllowedOrigin(origin) {

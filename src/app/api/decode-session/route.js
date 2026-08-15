@@ -165,6 +165,7 @@ export async function POST(request) {
 			redirectUrl: data.redirectUrl || data.redirect_url || "",
 			tag1: data.tag1 || "",
 			tag2: data.tag2 || "",
+			altImage: Boolean(data.altImage),
 		});
 	} catch (error) {
 		serverLog.error("decode-session", "Unhandled decode session error", {
