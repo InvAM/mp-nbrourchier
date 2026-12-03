@@ -142,9 +142,8 @@ export async function POST(request) {
 				.map((tag) => String(tag || "").trim())
 				.filter(Boolean);
 
-			if (tokenTags.length > 0) {
-				trustedTagIds = [...new Set(tokenTags)];
-			}
+			// Solo se confía en los tags del token cifrado: los del body los controla el cliente.
+			trustedTagIds = [...new Set(tokenTags)];
 
 			serverLog.info("process-payment", "Trusted payment values resolved from session", {
 				sessionId: trustedSessionId,
@@ -162,10 +161,15 @@ export async function POST(request) {
 				});
 			}
 		} else {
-			serverLog.warn("process-payment", "Missing session_token, using client-provided amount", {
+			// Sin token no hay monto ni tags confiables: el checkout legítimo siempre lo envía.
+			serverLog.warn("process-payment", "Missing session_token, rejecting payment", {
 				clientTransactionAmount,
 				sessionId: trustedSessionId || "",
 			});
+			return NextResponse.json(
+				{ error: "Sesión requerida. Vuelve a ingresar desde el enlace original." },
+				{ status: 400 },
+			);
 		}
 
 		// Construir el payload para Mercado Pago
