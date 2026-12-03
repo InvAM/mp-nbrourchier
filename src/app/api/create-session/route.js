@@ -9,6 +9,7 @@ import { encryptSession } from "@/lib/session";
 import { getTagIdByName } from "@/lib/tags";
 import { randomUUID } from "crypto";
 import { serverLog, shortValue } from "@/lib/server-log";
+import { verifyPublishedPrice } from "@/lib/price-guard";
 
 export async function POST(request) {
 	try {
@@ -215,6 +216,34 @@ export async function POST(request) {
 					preselected: Boolean(offer.preselected),
 				};
 			}
+		}
+
+		// Verificar precio y tags contra los botones publicados en el sitio (lib/price-guard)
+		const guard = await verifyPublishedPrice({
+			price: basePrice,
+			discount: discountAmount,
+			tag1,
+			tag2,
+			offer: offerData ? offer : null,
+		});
+		if (guard.mode !== "off") {
+			const logData = {
+				mode: guard.mode,
+				reason: guard.reason,
+				fingerprint: guard.fingerprint,
+				publishedCount: guard.publishedCount,
+				pages: guard.pages,
+				title: title || "",
+			};
+			if (guard.matched) serverLog.info("price-guard", "Payload matches a published button", logData);
+			else if (guard.matched === null) serverLog.warn("price-guard", "Could not verify against the site, allowing", logData);
+			else serverLog.warn("price-guard", guard.allowed ? "No published button matches (observe mode, allowing)" : "No published button matches, rejecting", logData);
+		}
+		if (!guard.allowed) {
+			return NextResponse.json(
+				{ error: "El enlace de pago no coincide con un producto publicado. Recarga la página e intenta nuevamente." },
+				{ status: 400 },
+			);
 		}
 
 		// Generar ID del producto a partir del título
